@@ -1,11 +1,8 @@
-import {Configuration, OpenAIApi} from "openai";
-import dotenv from 'dotenv';
+import dotenv from "dotenv";
+import {openai} from "../shared.js";
+
 dotenv.config();
 
-const config=new Configuration({
-    apiKey: process.env.OPENAI_API_KEY,
-});
-const openai = new OpenAIApi(config);
 const COMPLETIONS_MODEL = "text-davinci-003"
 const EMBEDDING_MODEL = process.env.EMBEDDING_MODEL//"text-embedding-ada-002"
 
@@ -77,17 +74,3 @@ export async function constructPrompt(question, contextEmbeddings, maxTokenLengt
     //
     // return header + chosenSections.join("") + `\n\n Q: ${question}\n A:`;
 }
-
-//
-//
-// const processJSON=async ()=>{
-//     let embedMap=await computeDocEmbeddings(["hello, hows it going","come on!","long long long text long long long text long long long text long long long text" +
-//     " long long long text long long long text long long long text long long long text"+
-//         " long long long text long long long text long long long text long long long text"+
-//         " long long long text long long long text long long long text long long long text"+
-//         " long long long text long long long text long long long text long long long text"+
-//         " long long long text long long long text long long long text long long long text"]);
-//     console.log(await constructPrompt("How long is the text?",embedMap));
-// }
-//
-// processJSON();
