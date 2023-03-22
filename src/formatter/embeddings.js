@@ -12,7 +12,6 @@ const SEPARATOR = "\n* "
 const separatorLen = 4//len(encoding.encode(SEPARATOR))
 
 async function getEmbedding(text, model = EMBEDDING_MODEL) {
-    console.log(text.length);
     const result = (await openai.createEmbedding({
         model,
         input: text

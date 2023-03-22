@@ -17,7 +17,7 @@ export async function intoParagraphs({raw,separator="\n\n",maxtoken=2000}){
         }
         parts.unshift(sub.join(separator));
     }
-    console.log(parts.length);//return;
+    // console.log(parts.length);//return;
     const res=await Promise.all(parts.map((text)=>processSection({text,maxtoken})));
     return res.reduce((pre,cur)=>pre.concat(
         cur.split("||")
