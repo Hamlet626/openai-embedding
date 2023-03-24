@@ -1,4 +1,7 @@
-import {openai} from "../shared.js";
+import dotenv from "dotenv";
+import {model_for_paragraphing, openai} from "../shared.js";
+import {getNTokens} from "./get_tokens.js";
+dotenv.config();
 
 export async function intoParagraphs({raw,separator="\n\n",maxtoken=2000}){
     let r=raw.split(separator);
@@ -24,21 +27,10 @@ export async function intoParagraphs({raw,separator="\n\n",maxtoken=2000}){
     ),[]);
 }
 
-// const getNTokens=(text)=>text.split(" ").length;
-function getNTokens(str) {
-    // Replace all whitespace characters with a single space character
-    const cleanedStr = str.replace(/\s+/g, ' ');
-
-    // Split the string by whitespace characters
-    const words = cleanedStr.trim().split(' ');
-
-    // Return the number of resulting array elements
-    return words.length;
-}
 
 const processSection=async({text,maxtoken=2000})=>{
     const res=await openai.createChatCompletion({
-        model: "gpt-3.5-turbo",
+        model: model_for_paragraphing,
         messages: [
             {role:"system",content:`You are a helpful document analyst to the cited text below:
             ${text}`},

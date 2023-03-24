@@ -1,22 +1,21 @@
 import dotenv from "dotenv";
 import {openai} from "../shared.js";
+import {getNTokens} from "./get_tokens.js";
 
 dotenv.config();
 
-const COMPLETIONS_MODEL = "text-davinci-003"
+// const COMPLETIONS_MODEL = "text-davinci-003"
 const EMBEDDING_MODEL = process.env.EMBEDDING_MODEL//"text-embedding-ada-002"
 
-const SEPARATOR = "\n* "
-// const ENCODING = "gpt2";
-// const encoding = tiktoken.get_encoding(ENCODING)
-const separatorLen = 4//len(encoding.encode(SEPARATOR))
-
-async function getEmbedding(text, model = EMBEDDING_MODEL) {
-    const result = (await openai.createEmbedding({
-        model,
-        input: text
-    })).data;
-    return {embedding:result.data[0].embedding,tokenNum:result.usage.prompt_tokens};
+export async function getEmbedding(text, model = EMBEDDING_MODEL) {
+    try {
+        const result = (await openai.createEmbedding({
+            model, input: text
+        })).data;
+        return {embedding: result.data[0].embedding, tokenNum: result.usage.prompt_tokens};
+    } catch (error) {
+        console.log(error.response.data.error);throw `getEmbedding error: ${error}`;
+    }
 }
 
 export async function computeDocEmbeddings(df) {
@@ -48,11 +47,13 @@ async function orderDocumentSectionsByQuerySimilarity(query, contexts) {
                [similarityB,tokensB,contentB]) => similarityB - similarityA);
 }
 
-export async function constructPrompt(question, contextEmbeddings, maxTokenLength=1000) {
+export async function constructPrompt(question, contextEmbeddings, maxTokenLength=1000, seperators=undefined) {
     const mostRelevantDocumentSections = await orderDocumentSectionsByQuerySimilarity(question, contextEmbeddings);
 
     const chosenSections = [];
     let chosenSectionsLen = 0;
+
+    let separatorLen=seperators?getNTokens(seperators,"text-davinci-003"):0;
 
     for (const [_,tokensNum, content] of mostRelevantDocumentSections) {
 
@@ -61,7 +62,7 @@ export async function constructPrompt(question, contextEmbeddings, maxTokenLengt
             break;
         }
 
-        chosenSections.push(SEPARATOR + content.replace(/\n/g, " "));
+        chosenSections.push((seperators?seperators:"") + content);
     }
 
     return chosenSections;
