@@ -28,7 +28,7 @@ export async function computeDocEmbeddings(df) {
     return embeddings;
 }
 
-function vectorSimilarity(x, y) {
+export function vectorSimilarity(x, y) {
     // Returns the similarity between two vectors.
     // Because OpenAI Embeddings are normalized to length 1, the cosine similarity is the same as the dot product.
     return x.reduce((acc, xi, i) => acc + xi * y[i], 0);
