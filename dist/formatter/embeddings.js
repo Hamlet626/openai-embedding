@@ -12,19 +12,28 @@ const getEmbedding=exports.getEmbedding=async(text, model = EMBEDDING_MODEL) => 
         const result = (await openai.createEmbedding({
             model, input: text
         })).data;
-        return {embedding: result.data[0].embedding, tokenNum: result.usage.prompt_tokens};
+        if(result.data.length===1)
+            return {embedding: result.data[0].embedding, tokenNum: result.usage.prompt_tokens};
+        return result.data.sort((a,b)=>a.index-b.index);
     } catch (error) {
         console.log(error.response.data.error);throw `getEmbedding error: ${error}`;
     }
 }
 
-const computeDocEmbeddings=exports.computeDocEmbeddings=async(df) => {
+const computeDocEmbeddings=exports.computeDocEmbeddings=async(df,chunk=1000) => {
     const embeddings = {};
-    await Promise.all(
-        df.map(async (content) => {
-            embeddings[content] = await getEmbedding(content);
-        })
-    );
+    for(let i=0;i<df.length;i+=chunk){
+        if(i!==0)await new Promise(r => setTimeout(r, 1000))
+        let chunked=await getEmbedding(df.slice(i,i+chunk));
+        for(let j=0;j<chunked.length;j++){
+            embeddings[df[i+j]]=chunked[j];
+        }
+    }
+    // await Promise.all(
+    //     df.map(async (content) => {
+    //         embeddings[content] = await getEmbedding(content);
+    //     })
+    // );
     return embeddings;
 }
 
